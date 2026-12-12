@@ -27,7 +27,11 @@
     <div class="grp zoom"><button id="zOut">−</button><span id="zLabel">50%</span><button id="zIn">＋</button><button id="zFit">맞춤</button></div>
     <button id="newBtn">새로</button><button id="openBtn">열기</button><button id="saveBtn">저장</button>
     <select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF 전체</option></select>
-    <button id="exportBtn">⬇ 내보내기</button><button id="voiceBtn">🔊 음성</button><button id="extBtn">🧩 확장</button>
+    <button id="exportBtn">⬇ 내보내기</button>
+    <button id="loginBtn">Google 로그인</button><button id="logoutBtn" hidden>로그아웃</button>
+    <span id="authUser" class="auth-user">Supabase 연결 중…</span>
+    <button id="cloudSaveBtn" title="현재 프로젝트를 Supabase에 저장">☁ 저장</button>
+    <button id="cloudOpenBtn" title="Supabase에서 프로젝트 열기">☁ 열기</button>
     <button id="presentBtn" class="primary">▶ 발표</button>
     <input type="file" id="openFile" accept=".json,application/json" hidden>
     <input type="file" id="imgFile" accept="image/*" hidden>
@@ -86,6 +90,7 @@
   </main>
 
   <div id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
