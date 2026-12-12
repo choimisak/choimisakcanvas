@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>쬐mi석 canvas</title>
+  <meta name="description" content="쬐mi석 canvas - 디자인 에디터">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">🎨</span><span class="bt">쬐mi석 <em>canvas</em></span></div>
+    <div class="grp"><button id="undo" title="되돌리기">↶</button><button id="redo" title="다시 실행">↷</button></div>
+    <select id="preset" title="캔버스 크기">
+      <option value="1080x1080">인스타 1080×1080</option>
+      <option value="1080x1350">인스타 세로 1080×1350</option>
+      <option value="1280x720">16:9 1280×720</option>
+      <option value="1920x1080">풀HD 1920×1080</option>
+      <option value="794x1123">A4 794×1123</option>
+      <option value="custom">사용자 지정…</option>
+    </select>
+    <div id="extToolbar" class="grp"></div>
+    <div class="spacer"></div>
+    <div class="grp zoom"><button id="zOut">−</button><span id="zLabel">50%</span><button id="zIn">＋</button><button id="zFit">맞춤</button></div>
+    <button id="newBtn">새로</button><button id="openBtn">열기</button><button id="saveBtn">저장</button>
+    <select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF 전체</option></select>
+    <button id="exportBtn">⬇ 내보내기</button><button id="voiceBtn">🔊 음성</button><button id="extBtn">🧩 확장</button>
+    <button id="presentBtn" class="primary">▶ 발표</button>
+    <input type="file" id="openFile" accept=".json,application/json" hidden>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+  </header>
+
+  <main class="app">
+    <aside class="left">
+      <section><h3>도형</h3><div class="tiles">
+        <button data-add="rect"><i>▬</i>사각형</button><button data-add="ellipse"><i>●</i>원</button>
+        <button data-add="triangle"><i>▲</i>삼각형</button><button data-add="star"><i>★</i>별</button>
+        <button data-add="heart"><i>♥</i>하트</button><button data-add="line"><i>／</i>선</button>
+      </div></section>
+      <section><h3>텍스트</h3><div class="stack">
+        <button data-text="title" class="t-title">제목 추가</button>
+        <button data-text="sub" class="t-sub">부제목 추가</button>
+        <button data-text="body" class="t-body">본문 추가</button>
+      </div></section>
+      <section><h3>이미지</h3><button id="addImg" class="wide">🖼 이미지 업로드</button><p class="hint">드래그&amp;드롭, 붙여넣기도 돼요.</p></section>
+      <section><h3>배경</h3>
+        <div class="row"><label>색 1</label><input type="color" id="bgA" value="#fff6ee"></div>
+        <div class="row"><label><input type="checkbox" id="bgGrad" checked> 그라데이션</label><input type="color" id="bgB" value="#eee8ff"></div>
+      </section>
+      <section><h3>템플릿</h3><div class="tpls" id="tpls"></div></section>
+      <div id="extLeft"></div>
+    </aside>
+
+    <div class="center">
+      <div class="stage" id="stage"><div class="board" id="board"><canvas id="cv" width="1080" height="1080"></canvas></div></div>
+      <div class="strip">
+        <div class="pages"><div id="pageList" class="pagelist"></div><div class="pgacts">
+          <button id="pgAdd">＋ 페이지</button><button id="pgDup">⧉ 복제</button><button id="pgLeft">◀</button><button id="pgRight">▶</button><button id="pgDel" class="danger">🗑</button>
+        </div></div>
+        <div class="notes"><label for="noteBox">🎙 발표 대본 <small>(AI 음성이 읽어줘요)</small></label><textarea id="noteBox" placeholder="이 페이지에서 읽어줄 대본을 적어요…"></textarea><div class="noteacts"><button id="noteGen">텍스트로 대본 만들기</button><button id="noteSpeak">🔊 미리듣기</button></div></div>
+      </div>
+    </div>
+
+    <aside class="right">
+      <section id="props"><h3>속성</h3><p class="hint" id="noSel">요소를 클릭하면 속성이 나타나요.<br>텍스트는 더블클릭하면 바로 수정!</p>
+        <div id="propBox" hidden>
+          <div class="only-text"><textarea id="pText" rows="3" placeholder="텍스트"></textarea><div class="row"><select id="pFont"></select><input type="number" id="pSize" min="6" max="600"></div>
+            <div class="seg"><button id="pBold"><b>B</b></button><button id="pItalic"><i>I</i></button><button data-align="left">⇤</button><button data-align="center">↔</button><button data-align="right">⇥</button></div>
+            <div class="seg"><button id="pSpeak">🔊 읽어주기</button><button id="pDictate">🎤 말로 입력</button></div>
+          </div>
+          <div class="row"><label id="lbFill">색상</label><input type="color" id="pFill"></div><div class="swatches" id="swatches"></div>
+          <div class="row not-line"><label>테두리 색</label><input type="color" id="pStroke"></div>
+          <div class="row"><label id="lbSw">테두리 굵기</label><input type="range" id="pSw" min="0" max="60"></div>
+          <div class="row only-round"><label>모서리 둥글기</label><input type="range" id="pRadius" min="0" max="400"></div>
+          <div class="row"><label>투명도</label><input type="range" id="pOp" min="0.05" max="1" step="0.01"></div>
+          <div class="row"><label><input type="checkbox" id="pShadow"> 그림자</label></div>
+          <div class="acts"><button data-act="front">⤒</button><button data-act="fwd">↑</button><button data-act="bwd">↓</button><button data-act="back">⤓</button></div>
+          <div class="acts"><button data-act="cx">⇔</button><button data-act="cy">⇕</button><button data-act="dup">⧉</button><button data-act="del" class="danger">🗑</button></div>
+        </div>
+      </section>
+      <section><h3>레이어</h3><ul class="layers" id="layers"></ul></section><div id="extRight"></div>
+    </aside>
+  </main>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
