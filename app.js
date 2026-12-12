@@ -69,6 +69,7 @@ document.getElementById('imgFile').onchange=e=>{const f=e.target.files[0];if(!f)
 document.getElementById('noteSpeak').onclick=()=>{const t=document.getElementById('noteBox').value;if(t&&speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}};
 document.getElementById('noteBox').oninput=e=>cur().note=e.target.value;
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1800)}
+const authDialog=document.getElementById('authDialog');
 function renderAuth(user){
  signedInUser=user;
  document.getElementById('loginBtn').hidden=!!user;
@@ -76,6 +77,7 @@ function renderAuth(user){
  document.getElementById('authUser').textContent=user?.email||'로그인하면 클라우드 저장 가능';
  document.getElementById('cloudSaveBtn').disabled=!user;
  document.getElementById('cloudOpenBtn').disabled=!user;
+ if(user&&authDialog.open)authDialog.close();
 }
 if(supabaseClient){
  renderAuth(null);
@@ -89,10 +91,31 @@ if(supabaseClient){
  document.getElementById('authUser').textContent='Supabase SDK를 불러오지 못했어요';
  document.getElementById('loginBtn').disabled=true;
 }
-document.getElementById('loginBtn').onclick=async()=>{
+document.getElementById('loginBtn').onclick=()=>{
+ document.getElementById('authHint').textContent='계정이 없으면 회원가입을 선택하세요.';
+ authDialog.showModal();
+};
+document.getElementById('authCloseBtn').onclick=()=>authDialog.close();
+document.getElementById('authForm').onsubmit=async e=>{
+ e.preventDefault();
  if(!supabaseClient)return;
- const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
- if(error)toast(`Google 로그인 실패: ${error.message}`);
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){toast(`로그인 실패: ${error.message}`);return}
+ authDialog.close();
+ toast('로그인했어요');
+};
+document.getElementById('emailSignUpBtn').onclick=async()=>{
+ if(!supabaseClient)return;
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!document.getElementById('authEmail').reportValidity())return;
+ if(password.length<6){toast('비밀번호는 6자 이상 입력해 주세요');return}
+ const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ if(error){toast(`회원가입 실패: ${error.message}`);return}
+ if(data.session){authDialog.close();toast('회원가입과 로그인이 완료됐어요')}
+ else document.getElementById('authHint').textContent='인증 메일을 확인한 다음 로그인하세요. 메일을 받지 못하면 Supabase에서 이메일 인증 설정을 확인해 주세요.';
 };
 document.getElementById('logoutBtn').onclick=async()=>{
  const {error}=await supabaseClient.auth.signOut();

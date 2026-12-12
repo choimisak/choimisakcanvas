@@ -28,7 +28,7 @@
     <button id="newBtn">새로</button><button id="openBtn">열기</button><button id="saveBtn">저장</button>
     <select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF 전체</option></select>
     <button id="exportBtn">⬇ 내보내기</button>
-    <button id="loginBtn">Google 로그인</button><button id="logoutBtn" hidden>로그아웃</button>
+    <button id="loginBtn">이메일 로그인</button><button id="logoutBtn" hidden>로그아웃</button>
     <span id="authUser" class="auth-user">Supabase 연결 중…</span>
     <button id="cloudSaveBtn" title="현재 프로젝트를 Supabase에 저장">☁ 저장</button>
     <button id="cloudOpenBtn" title="Supabase에서 프로젝트 열기">☁ 열기</button>
@@ -89,6 +89,21 @@
     </aside>
   </main>
 
+  <dialog id="authDialog" class="auth-dialog">
+    <form id="authForm">
+      <h2>이메일로 로그인</h2>
+      <p id="authHint">계정이 없으면 회원가입을 선택하세요.</p>
+      <label for="authEmail">이메일</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+      <label for="authPassword">비밀번호</label>
+      <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required>
+      <div class="auth-actions">
+        <button id="emailLoginBtn" class="primary" type="submit">로그인</button>
+        <button id="emailSignUpBtn" type="button">회원가입</button>
+        <button id="authCloseBtn" type="button">닫기</button>
+      </div>
+    </form>
+  </dialog>
   <div id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
